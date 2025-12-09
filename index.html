@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="kk">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Сандық Басқатырғыштар</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    html {
+      height: 100%;
+    }
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .app-wrapper {
+      background: white;
+      border-radius: 24px;
+      padding: 40px;
+      max-width: 800px;
+      width: 100%;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 40px);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    h1 {
+      color: #6366f1;
+      font-size: 2.5em;
+      margin: 0 0 10px 0;
+      text-shadow: 2px 2px 4px rgba(99, 102, 241, 0.2);
+    }
+    .task-selector {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-bottom: 30px;
+      flex-wrap: nowrap;
+    }
+    .task-btn {
+      padding: 14px 28px;
+      font-size: 1.1em;
+      border: 2px solid #6366f1;
+      background: white;
+      color: #6366f1;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+    .task-btn:hover {
+      background: #ede9fe;
+      transform: translateY(-2px);
+    }
+    .task-btn.active {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      border-color: #6366f1;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    }
+    .task-content {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      justify-content: flex-start;
+    }
+    .task-content.active {
+      display: flex;
+    }
+    /* Сиқырлы квадрат стильдері */
+    .size-selector {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+      flex-wrap: nowrap;
+    }
+    .size-btn {
+      padding: 10px 20px;
+      font-size: 1em;
+      border: 2px solid #6366f1;
+      background: white;
+      color: #6366f1;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+    .size-btn:hover {
+      background: #ede9fe;
+      transform: translateY(-2px);
+    }
+    .size-btn.active {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      border-color: #6366f1;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    }
+    .magic-sum {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      padding: 15px;
+      border-radius: 12px;
+      font-size: 1.3em;
+      font-weight: bold;
+      margin-bottom: 25px;
+      text-align: center;
+      position: relative;
+      left: -10px;
+      top: 170px;
+    }
+    .grid-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 25px;
+      align-items: center;
+    }
+    .magic-square {
+      display: grid;
+      gap: 8px;
+      max-width: 500px;
+      width: 100%;
+      position: relative;
+      left: -110px;
+    }
+    .magic-square.size-3 {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 350px;
+    }
+    .magic-square.size-4 {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      max-width: 400px;
+    }
+    .cell {
+      aspect-ratio: 1;
+      border: 3px solid #6366f1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2em;
+      font-weight: bold;
+      background: #f8fafc;
+      transition: all 0.3s;
+    }
+    .size-4 .cell {
+      font-size: 1.8em;
+      border-width: 2px;
+    }
+    .cell.filled {
+      background: #e0e7ff;
+      color: #4338ca;
+    }
+    .cell.empty input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-size: 1em;
+      font-weight: bold;
+      color: #1e293b;
+      outline: none;
+    }
+    .cell.correct {
+      background: #dcfce7;
+      border-color: #22c55e;
+      animation: pulse 0.5s;
+    }
+    .cell.incorrect {
+      background: #fee2e2;
+      border-color: #ef4444;
+      animation: shake 0.5s;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    /* Тізбектер стильдері */
+    .type-selector {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-bottom: 25px;
+      flex-wrap: nowrap;
+    }
+    .type-btn {
+      padding: 12px 24px;
+      font-size: 1em;
+      border: 2px solid #6366f1;
+      background: white;
+      color: #6366f1;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+    .type-btn:hover {
+      background: #dbeafe;
+      transform: translateY(-2px);
+    }
+    .type-btn.active {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      border-color: #6366f1;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    }
+    .problem-section {
+      background: #f0f9ff;
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 25px;
+      border: 2px solid #6366f1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+    .instruction {
+      color: #475569;
+      font-size: 1.05em;
+      margin-bottom: 15px;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .sequence-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+      font-size: 1.5em;
+      font-weight: bold;
+      color: #1e293b;
+      flex-wrap: wrap;
+    }
+    .sequence-item {
+      background: white;
+      padding: 15px 20px;
+      border-radius: 10px;
+      border: 2px solid #6366f1;
+      min-width: 60px;
+      text-align: center;
+    }
+    .sequence-unknown {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .problem-text {
+      font-size: 1.15em;
+      color: #475569;
+      margin: 15px 0;
+      line-height: 1.6;
+      text-align: center;
+    }
+    .answer-section {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .answer-label {
+      font-size: 1.2em;
+      font-weight: 600;
+      color: #1e40af;
+    }
+    .answer-input {
+      padding: 12px 20px;
+      font-size: 1.3em;
+      border: 2px solid #6366f1;
+      border-radius: 10px;
+      width: 120px;
+      text-align: center;
+      font-weight: bold;
+      outline: none;
+      transition: all 0.3s;
+    }
+    .answer-input:focus {
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+    }
+    .button-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: nowrap;
+      margin-top: auto;
+    }
+    button {
+      padding: 14px 28px;
+      font-size: 1.05em;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+    .check-btn {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+    }
+    .check-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+    }
+    .new-game-btn {
+      background: #10b981;
+      color: white;
+    }
+    .new-game-btn:hover {
+      background: #059669;
+      transform: translateY(-2px);
+    }
+    .hint-btn {
+      background: #f59e0b;
+      color: white;
+    }
+    .hint-btn:hover {
+      background: #d97706;
+      transform: translateY(-2px);
+    }
+    .message {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 1.1em;
+      font-weight: 600;
+      display: none;
+    }
+    .message.success {
+      background: #dcfce7;
+      color: #166534;
+      display: block;
+    }
+    .message.error {
+      background: #fee2e2;
+      color: #991b1b;
+      display: block;
+    }
+    .message.hint {
+      background: #fef3c7;
+      color: #92400e;
+      display: block;
+    }
+    .explanation {
+      background: #f0f9ff;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 15px;
+      border-left: 4px solid #6366f1;
+      text-align: left;
+    }
+    .explanation-title {
+      font-weight: bold;
+      color: #1e40af;
+      margin-bottom: 8px;
+    }
+    .explanation-text {
+      color: #475569;
+      line-height: 1.6;
+    }
+    .hint-list {
+      text-align: left;
+      margin: 10px 0 0 0;
+      padding-left: 20px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <main class="app-wrapper">
+   <header class="header">
+    <h1 id="main-title">🎯 Сандық Басқатырғыштар</h1>
+   </header>
+   <div class="task-selector"><button class="task-btn active" data-task="1" id="task1-btn">Сиқырлы квадрат</button> <button class="task-btn" data-task="2" id="task2-btn">Тізбектер</button>
+   </div><!-- 1-тапсырма: Сиқырлы квадрат -->
+   <div class="task-content active" id="task1-content">
+    <div class="instruction">
+     Бос торкөздерді толтырыңыз. Барлық жолдар, бағандар және диагональдар бірдей санға тең болуы керек!
+    </div>
+    <div class="size-selector"><button class="size-btn active" data-size="3">3×3</button> <button class="size-btn" data-size="4">4×4</button>
+    </div>
+    <div class="grid-wrapper">
+     <div class="magic-square" id="magic-square"></div>
+    </div>
+    <div class="magic-sum" id="magic-sum">
+     Сиқырлы сан: 15
+    </div>
+    <div class="button-group"><button class="check-btn" id="check-btn-task1">Тексеру</button> <button class="new-game-btn" id="new-game-btn">Жаңа ойын</button> <button class="hint-btn" id="hint-btn-task1">Кеңес</button>
+    </div>
+    <div class="message" id="message-task1"></div>
+   </div><!-- 2-тапсырма: Тізбектер -->
+   <div class="task-content" id="task2-content">
+    <div class="type-selector"><button class="type-btn active" data-type="arithmetic">Арифметикалық тізбек</button> <button class="type-btn" data-type="geometric">Геометриялық тізбек</button>
+    </div>
+    <div class="problem-section">
+     <div class="sequence-display" id="sequence-display"></div>
+     <div class="problem-text" id="problem-text"></div>
+     <div class="answer-section"><span class="answer-label">Жауабы:</span> <input type="number" class="answer-input" id="answer-input" placeholder="?">
+     </div>
+    </div>
+    <div class="button-group"><button class="check-btn" id="check-btn-task2">Тексеру</button> <button class="new-game-btn" id="new-problem-btn">Жаңа есеп</button> <button class="hint-btn" id="hint-btn-task2">Кеңес</button>
+    </div>
+    <div class="message" id="message-task2"></div>
+   </div>
+  </main>
+  <script>
+    const defaultConfig = {
+      main_title: "🎯 Сандық Басқатырғыштар",
+      task1_title: "Сиқырлы квадрат",
+      task2_title: "Тізбектер",
+      check_button: "Тексеру",
+      new_button: "Жаңа",
+      hint_button: "Кеңес",
+      primary_color: "#6366f1",
+      accent_color: "#8b5cf6"
+    };
+    let currentTask = 1;
+    let currentSize = 3;
+    let currentSolution = [];
+    let puzzle = [];
+    let magicSum = 15;
+    let currentSequenceType = 'arithmetic';
+    let currentProblem = null;
+    // Сиқырлы квадраттар
+    const magicSquaresData = {
+      3: {
+        squares: [
+          [2, 7, 6, 9, 5, 1, 4, 3, 8],
+          [2, 9, 4, 7, 5, 3, 6, 1, 8],
+          [4, 3, 8, 9, 5, 1, 2, 7, 6],
+          [4, 9, 2, 3, 5, 7, 8, 1, 6],
+          [6, 1, 8, 7, 5, 3, 2, 9, 4],
+          [6, 7, 2, 1, 5, 9, 8, 3, 4],
+          [8, 1, 6, 3, 5, 7, 4, 9, 2],
+          [8, 3, 4, 1, 5, 9, 6, 7, 2]
+        ],
+        sum: 15
+      },
+      4: {
+        squares: [
+          [1, 15, 14, 4, 12, 6, 7, 9, 8, 10, 11, 5, 13, 3, 2, 16],
+          [16, 2, 3, 13, 5, 11, 10, 8, 9, 7, 6, 12, 4, 14, 15, 1],
+          [1, 14, 15, 4, 8, 11, 10, 5, 12, 7, 6, 9, 13, 2, 3, 16],
+          [4, 15, 14, 1, 9, 6, 7, 12, 5, 10, 11, 8, 16, 3, 2, 13]
+        ],
+        sum: 34
+      }
+    };
+    // Тапсырмаларды ауыстыру
+    document.querySelectorAll('.task-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTask = parseInt(btn.dataset.task);
+        document.querySelectorAll('.task-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+     
+        document.querySelectorAll('.task-content').forEach(c => c.classList.remove('active'));
+        document.getElementById(`task${currentTask}-content`).classList.add('active');
+      });
+    });
+    // Сиқырлы квадрат функциялары
+    function generatePuzzle(size = currentSize) {
+      currentSize = size;
+      const data = magicSquaresData[size];
+      magicSum = data.sum;
+   
+      currentSolution = data.squares[Math.floor(Math.random() * data.squares.length)];
+      puzzle = [...currentSolution];
+   
+      const totalCells = size * size;
+      const emptyCellsCount = Math.floor(totalCells * 0.4);
+   
+      const emptyCells = [];
+      while (emptyCells.length < emptyCellsCount) {
+        const index = Math.floor(Math.random() * totalCells);
+        if (!emptyCells.includes(index)) {
+          emptyCells.push(index);
+        }
+      }
+   
+      emptyCells.forEach(index => {
+        puzzle[index] = 0;
+      });
+   
+      document.getElementById('magic-sum').textContent = `Сиқырлы сан: ${magicSum}`;
+      renderGrid();
+    }
+    function renderGrid() {
+      const grid = document.getElementById('magic-square');
+      grid.innerHTML = '';
+      grid.className = `magic-square size-${currentSize}`;
+   
+      const maxNumber = currentSize * currentSize;
+   
+      puzzle.forEach((value, index) => {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+     
+        if (value === 0) {
+          cell.classList.add('empty');
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.min = '1';
+          input.max = maxNumber.toString();
+          input.dataset.index = index;
+          cell.appendChild(input);
+        } else {
+          cell.classList.add('filled');
+          cell.textContent = value;
+        }
+     
+        grid.appendChild(cell);
+      });
+    }
+    function getUserGrid() {
+      const userGrid = [...puzzle];
+      const inputs = document.querySelectorAll('.cell.empty input');
+   
+      inputs.forEach(input => {
+        const index = parseInt(input.dataset.index);
+        const value = parseInt(input.value) || 0;
+        userGrid[index] = value;
+      });
+   
+      return userGrid;
+    }
+    function checkMagicSquare() {
+      const userGrid = getUserGrid();
+      const message = document.getElementById('message-task1');
+   
+      if (userGrid.includes(0)) {
+        message.className = 'message error';
+        message.textContent = '❌ Барлық бос орындарды толтырыңыз!';
+        return;
+      }
+      const uniqueNumbers = new Set(userGrid);
+      const maxNumber = currentSize * currentSize;
+      if (uniqueNumbers.size !== maxNumber) {
+        message.className = 'message error';
+        message.textContent = '❌ Әр сан тек бір рет қолданылуы керек!';
+        return;
+      }
+      const hasInvalidNumbers = userGrid.some(num => num < 1 || num > maxNumber);
+      if (hasInvalidNumbers) {
+        message.className = 'message error';
+        message.textContent = `❌ Тек 1-ден ${maxNumber}-ге дейінгі сандарды қолданыңыз!`;
+        return;
+      }
+      const rows = [];
+      for (let i = 0; i < currentSize; i++) {
+        const row = [];
+        for (let j = 0; j < currentSize; j++) {
+          row.push(userGrid[i * currentSize + j]);
+        }
+        rows.push(row);
+      }
+      const cols = [];
+      for (let i = 0; i < currentSize; i++) {
+        const col = [];
+        for (let j = 0; j < currentSize; j++) {
+          col.push(userGrid[j * currentSize + i]);
+        }
+        cols.push(col);
+      }
+      const diagonal1 = [];
+      const diagonal2 = [];
+      for (let i = 0; i < currentSize; i++) {
+        diagonal1.push(userGrid[i * currentSize + i]);
+        diagonal2.push(userGrid[i * currentSize + (currentSize - 1 - i)]);
+      }
+      const diagonals = [diagonal1, diagonal2];
+      const allLines = [...rows, ...cols, ...diagonals];
+      const allCorrect = allLines.every(line =>
+        line.reduce((a, b) => a + b, 0) === magicSum
+      );
+      const cells = document.querySelectorAll('.cell');
+      cells.forEach((cell, index) => {
+        cell.classList.remove('correct', 'incorrect');
+        if (userGrid[index] !== puzzle[index]) {
+          if (allCorrect) {
+            cell.classList.add('correct');
+          } else {
+            cell.classList.add('incorrect');
+          }
+        }
+      });
+      if (allCorrect) {
+        message.className = 'message success';
+        message.textContent = '🎉 Керемет! Сиқырлы квадратты дұрыс шештдіңіз!';
+      } else {
+        message.className = 'message error';
+        message.textContent = `❌ Әлі дұрыс емес. Барлық жолдар, бағандар және диагональдар ${magicSum}-ге тең болуы керек!`;
+      }
+    }
+    function showMagicSquareHint() {
+      const userGrid = getUserGrid();
+      const message = document.getElementById('message-task1');
+      const maxNumber = currentSize * currentSize;
+   
+      const hints = [];
+   
+      for (let i = 0; i < currentSize; i++) {
+        const row = [];
+        for (let j = 0; j < currentSize; j++) {
+          row.push(userGrid[i * currentSize + j]);
+        }
+        const sum = row.reduce((a, b) => a + b, 0);
+        if (row.every(n => n !== 0) && sum !== magicSum) {
+          hints.push(`\( {i+1}-жол: \){sum} (${magicSum} болуы керек)`);
+        }
+      }
+   
+      for (let i = 0; i < currentSize; i++) {
+        const col = [];
+        for (let j = 0; j < currentSize; j++) {
+          col.push(userGrid[j * currentSize + i]);
+        }
+        const sum = col.reduce((a, b) => a + b, 0);
+        if (col.every(n => n !== 0) && sum !== magicSum) {
+          hints.push(`\( {i+1}-баған: \){sum} (${magicSum} болуы керек)`);
+        }
+      }
+      if (hints.length === 0) {
+        message.className = 'message hint';
+        message.innerHTML = `💡 Кеңес: Әр жол, баған және диагональ \( {magicSum}-ге тең болуы керек. 1-ден \){maxNumber}-ге дейінгі әр санды бір рет қолданыңыз!`;
+      } else {
+        message.className = 'message hint';
+        message.innerHTML = '💡 Мына жерлерді тексеріңіз:<ul class="hint-list">' +
+          hints.map(h => `<li>${h}</li>`).join('') + '</ul>';
+      }
+    }
+    // Тізбектер функциялары
+    function generateArithmeticProblem() {
+      const d = Math.floor(Math.random() * 10) + 1;
+      const a1 = Math.floor(Math.random() * 20) + 1;
+      const n = Math.floor(Math.random() * 5) + 3;
+   
+      const sequence = [];
+      for (let i = 0; i < n + 2; i++) {
+        sequence.push(a1 + i * d);
+      }
+   
+      const answer = sequence[n - 1];
+   
+      return {
+        type: 'arithmetic',
+        sequence: sequence,
+        a1: a1,
+        d: d,
+        n: n,
+        answer: answer,
+        displaySequence: [sequence[0], sequence[1], sequence[2], '...']
+      };
+    }
+    function generateGeometricProblem() {
+      const q = Math.floor(Math.random() * 3) + 2;
+      const b1 = Math.floor(Math.random() * 5) + 1;
+      const n = Math.floor(Math.random() * 3) + 3;
+   
+      const sequence = [];
+      for (let i = 0; i < n + 2; i++) {
+        sequence.push(b1 * Math.pow(q, i));
+      }
+   
+      const answer = sequence[n - 1];
+   
+      return {
+        type: 'geometric',
+        sequence: sequence,
+        b1: b1,
+        q: q,
+        n: n,
+        answer: answer,
+        displaySequence: [sequence[0], sequence[1], sequence[2], '...']
+      };
+    }
+    function displayProblem(problem) {
+      currentProblem = problem;
+      const sequenceDiv = document.getElementById('sequence-display');
+      const problemText = document.getElementById('problem-text');
+   
+      sequenceDiv.innerHTML = '';
+   
+      problem.displaySequence.forEach((item, index) => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'sequence-item';
+        itemDiv.textContent = item;
+        sequenceDiv.appendChild(itemDiv);
+     
+        if (index < problem.displaySequence.length - 1) {
+          const comma = document.createElement('span');
+          comma.textContent = ',';
+          comma.style.fontSize = '1.5em';
+          sequenceDiv.appendChild(comma);
+        }
+      });
+   
+      const unknownDiv = document.createElement('div');
+      unknownDiv.className = 'sequence-item sequence-unknown';
+      unknownDiv.innerHTML = '<span style="font-size:1.2em;color:#f59e0b">?</span>';
+      sequenceDiv.appendChild(unknownDiv);
+   
+      if (problem.type === 'arithmetic') {
+        problemText.innerHTML = `Берілген арифметикалық тізбектің <strong>${problem.n}-ші мүшесін</strong> табыңыз.<br>
+        <small>(Әр келесі мүше алдыңғысына бірдей сан қосылып шығады)</small>`;
+      } else {
+        problemText.innerHTML = `Берілген геометриялық тізбектің <strong>${problem.n}-ші мүшесін</strong> табыңыз.<br>
+        <small>(Әр келесі мүше алдыңғысына бірдей санға көбейтіліп шығады)</small>`;
+      }
+   
+      document.getElementById('answer-input').value = '';
+      document.getElementById('message-task2').style.display = 'none';
+    }
+    function checkSequenceAnswer() {
+      const userAnswer = parseInt(document.getElementById('answer-input').value);
+      const message = document.getElementById('message-task2');
+   
+      if (isNaN(userAnswer)) {
+        message.className = 'message error';
+        message.textContent = '❌ Жауапты енгізіңіз!';
+        return;
+      }
+   
+      if (userAnswer === currentProblem.answer) {
+        message.className = 'message success';
+     
+        let explanation = '';
+        if (currentProblem.type === 'arithmetic') {
+          explanation = `<div class="explanation">
+            <div class="explanation-title">✅ Жауабыңыз дұрыс! Шешімі:</div>
+            <div class="explanation-text">
+              Бірінші мүше: a₁ = ${currentProblem.a1}<br>
+              Айырма: d = ${currentProblem.d}<br>
+              Формула: aₙ = a₁ + (n-1)·d<br>
+              a\( {currentProblem.n} = \){currentProblem.a1} + (\( {currentProblem.n}-1)· \){currentProblem.d} = \( {currentProblem.a1} + \){(currentProblem.n-1) * currentProblem.d} = <strong>${currentProblem.answer}</strong>
+            </div>
+          </div>`;
+        } else {
+          explanation = `<div class="explanation">
+            <div class="explanation-title">✅ Жауабыңыз дұрыс! Шешімі:</div>
+            <div class="explanation-text">
+              Бірінші мүше: b₁ = ${currentProblem.b1}<br>
+              Еселік: q = ${currentProblem.q}<br>
+              Формула: bₙ = b₁·qⁿ⁻¹<br>
+              b\( {currentProblem.n} = \){currentProblem.b1}·\( {currentProblem.q} \){currentProblem.n === 1 ? '⁰' : currentProblem.n === 2 ? '¹' : currentProblem.n === 3 ? '²' : currentProblem.n === 4 ? '³' : '⁴'} = \( {currentProblem.b1}· \){Math.pow(currentProblem.q, currentProblem.n-1)} = <strong>${currentProblem.answer}</strong>
+            </div>
+          </div>`;
+        }
+     
+        message.innerHTML = '🎉 Керемет!' + explanation;
+      } else {
+        message.className = 'message error';
+     
+        let explanation = '';
+        if (currentProblem.type === 'arithmetic') {
+          explanation = `<div class="explanation">
+            <div class="explanation-title">❌ Жауабыңыз бұрыс. Дұрыс жауабы:</div>
+            <div class="explanation-text">
+              Бірінші мүше: a₁ = ${currentProblem.a1}<br>
+              Айырма: d = ${currentProblem.d}<br>
+              Формула: aₙ = a₁ + (n-1)·d<br>
+              a\( {currentProblem.n} = \){currentProblem.a1} + (\( {currentProblem.n}-1)· \){currentProblem.d} = \( {currentProblem.a1} + \){(currentProblem.n-1) * currentProblem.d} = <strong>${currentProblem.answer}</strong><br><br>
+              Сіздің жауабыңыз: ${userAnswer}
+            </div>
+          </div>`;
+        } else {
+          explanation = `<div class="explanation">
+            <div class="explanation-title">❌ Жауабыңыз бұрыс. Дұрыс жауабы:</div>
+            <div class="explanation-text">
+              Бірінші мүше: b₁ = ${currentProblem.b1}<br>
+              Еселік: q = ${currentProblem.q}<br>
+              Формула: bₙ = b₁·qⁿ⁻¹<br>
+              b\( {currentProblem.n} = \){currentProblem.b1}·\( {currentProblem.q} \){currentProblem.n === 1 ? '⁰' : currentProblem.n === 2 ? '¹' : currentProblem.n === 3 ? '²' : currentProblem.n === 4 ? '³' : '⁴'} = \( {currentProblem.b1}· \){Math.pow(currentProblem.q, currentProblem.n-1)} = <strong>${currentProblem.answer}</strong><br><br>
+              Сіздің жауабыңыз: ${userAnswer}
+            </div>
+          </div>`;
+        }
+     
+        message.innerHTML = explanation;
+      }
+    }
+    function showSequenceHint() {
+      const message = document.getElementById('message-task2');
+      message.className = 'message hint';
+   
+      if (currentProblem.type === 'arithmetic') {
+        const hint = `<div class="explanation">
+          <div class="explanation-title">💡 Кеңес:</div>
+          <div class="explanation-text">
+            <strong>Арифметикалық тізбек:</strong> әр келесі мүше алдыңғысына бірдей сан қосылады.<br><br>
+            1) Айырманы тап: \( {currentProblem.sequence[1]} - \){currentProblem.sequence[0]} = ${currentProblem.d}<br>
+            2) Формуланы қолдан: aₙ = a₁ + (n-1)·d<br>
+            3) \( {currentProblem.n}-ші мүшені тап: \){currentProblem.a1} + (\( {currentProblem.n}-1)· \){currentProblem.d} = ?
+          </div>
+        </div>`;
+        message.innerHTML = hint;
+      } else {
+        const hint = `<div class="explanation">
+          <div class="explanation-title">💡 Кеңес:</div>
+          <div class="explanation-text">
+            <strong>Геометриялық тізбек:</strong> әр келесі мүше алдыңғысына бірдей санға көбейтіледі.<br><br>
+            1) Еселікті тап: \( {currentProblem.sequence[1]} ÷ \){currentProblem.sequence[0]} = ${currentProblem.q}<br>
+            2) Формуланы қолдан: bₙ = b₁·qⁿ⁻¹<br>
+            3) \( {currentProblem.n}-ші мүшені тап: \){currentProblem.b1}·\( {currentProblem.q} \){currentProblem.n === 1 ? '⁰' : currentProblem.n === 2 ? '¹' : currentProblem.n === 3 ? '²' : currentProblem.n === 4 ? '³' : '⁴'} = ?
+          </div>
+        </div>`;
+        message.innerHTML = hint;
+      }
+    }
+    function newProblem() {
+      if (currentSequenceType === 'arithmetic') {
+        displayProblem(generateArithmeticProblem());
+      } else {
+        displayProblem(generateGeometricProblem());
+      }
+    }
+    // Event Listeners
+    document.querySelectorAll('.size-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const size = parseInt(btn.dataset.size);
+        document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        generatePuzzle(size);
+        document.getElementById('message-task1').style.display = 'none';
+      });
+    });
+    document.getElementById('check-btn-task1').addEventListener('click', checkMagicSquare);
+    document.getElementById('new-game-btn').addEventListener('click', () => {
+      generatePuzzle();
+      document.getElementById('message-task1').style.display = 'none';
+    });
+    document.getElementById('hint-btn-task1').addEventListener('click', showMagicSquareHint);
+    document.querySelectorAll('.type-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentSequenceType = btn.dataset.type;
+        document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        newProblem();
+      });
+    });
+    document.getElementById('check-btn-task2').addEventListener('click', checkSequenceAnswer);
+    document.getElementById('new-problem-btn').addEventListener('click', newProblem);
+    document.getElementById('hint-btn-task2').addEventListener('click', showSequenceHint);
+ 
+    document.getElementById('answer-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        checkSequenceAnswer();
+      }
+    });
+    async function onConfigChange(config) {
+      document.getElementById('main-title').textContent = config.main_title || defaultConfig.main_title;
+      document.getElementById('task1-btn').textContent = config.task1_title || defaultConfig.task1_title;
+      document.getElementById('task2-btn').textContent = config.task2_title || defaultConfig.task2_title;
+   
+      const checkBtns = document.querySelectorAll('.check-btn');
+      checkBtns.forEach(btn => btn.textContent = config.check_button || defaultConfig.check_button);
+   
+      const newBtns = document.querySelectorAll('.new-game-btn');
+      newBtns.forEach(btn => {
+        const isSequence = btn.id === 'new-problem-btn';
+        btn.textContent = (config.new_button || defaultConfig.new_button) + (isSequence ? ' есеп' : ' ойын');
+      });
+   
+      const hintBtns = document.querySelectorAll('.hint-btn');
+      hintBtns.forEach(btn => btn.textContent = config.hint_button || defaultConfig.hint_button);
+      const primaryColor = config.primary_color || defaultConfig.primary_color;
+      const accentColor = config.accent_color || defaultConfig.accent_color;
+   
+      document.querySelector('h1').style.color = primaryColor;
+   
+      document.querySelectorAll('.task-btn, .size-btn, .type-btn').forEach(btn => {
+        btn.style.borderColor = primaryColor;
+        btn.style.color = primaryColor;
+      });
+   
+      document.querySelectorAll('.task-btn.active, .size-btn.active, .type-btn.active').forEach(btn => {
+        btn.style.background = `linear-gradient(135deg, \( {primaryColor} 0%, \){accentColor} 100%)`;
+        btn.style.color = 'white';
+      });
+   
+      document.querySelectorAll('.cell, .problem-section, .sequence-item').forEach(el => {
+        el.style.borderColor = primaryColor;
+      });
+   
+      const magicSumEl = document.getElementById('magic-sum');
+      if (magicSumEl) {
+        magicSumEl.style.background = `linear-gradient(135deg, \( {primaryColor} 0%, \){accentColor} 100%)`;
+      }
+    }
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                config.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => config.accent_color || defaultConfig.accent_color,
+              set: (value) => {
+                config.accent_color = value;
+                window.elementSdk.setConfig({ accent_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["main_title", config.main_title || defaultConfig.main_title],
+          ["task1_title", config.task1_title || defaultConfig.task1_title],
+          ["task2_title", config.task2_title || defaultConfig.task2_title],
+          ["check_button", config.check_button || defaultConfig.check_button],
+          ["new_button", config.new_button || defaultConfig.new_button],
+          ["hint_button", config.hint_button || defaultConfig.hint_button]
+        ])
+      });
+    }
+    generatePuzzle();
+    newProblem();
+    onConfigChange(window.elementSdk ? window.elementSdk.config : defaultConfig);
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a846d4b0405902d',t:'MTc2NDc3OTE5OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
